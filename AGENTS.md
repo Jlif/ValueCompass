@@ -9,7 +9,7 @@
 ## 目录结构
 
 ```
-CLAUDE.md              # 项目专属信息（技术栈、命令、架构）
+AGENTS.md              # 项目专属信息（技术栈、命令、架构）
 src/                   # 前端 React 源码（数据层也在这里）
 ├── App.tsx            # 页面编排（useStockList + useKline + useWatchlist）
 ├── theme.ts           # 图表颜色：从 App.css 的 CSS token 读取
