@@ -104,7 +104,6 @@ export function BarLineChart({ data, labels }: Props) {
                 height={height}
                 rx="2"
                 fill={item.color}
-                opacity="0.92"
               >
                 <title>{`${labels[index]} · ${item.label} ${formatValue(value, item.format)}`}</title>
               </rect>

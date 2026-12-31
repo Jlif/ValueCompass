@@ -152,6 +152,8 @@ export function AssetStructureChart({ data, labels }: Props) {
                       width={barWidth}
                       height={height}
                       fill={segment.color}
+                      stroke="var(--bg)"
+                      strokeWidth="1.5"
                     >
                       <title>
                         {`${label} · ${segment.label} ${segment.value.toFixed(1)}%`}
@@ -178,8 +180,8 @@ export function AssetStructureChart({ data, labels }: Props) {
               key={segment.key}
               d={donutPath(segment.offset, segment.offset + segment.value)}
               fill={segment.color}
-              stroke={segment.color}
-              strokeWidth="0.5"
+              stroke="var(--bg)"
+              strokeWidth="1.5"
               shapeRendering="geometricPrecision"
             >
               <title>{`${segment.label} ${segment.value.toFixed(1)}%`}</title>
