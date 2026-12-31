@@ -29,6 +29,7 @@ export interface AssetStructureCategory {
 export interface AssetStructureData {
   periods: string[];
   categories: AssetStructureCategory[];
+  debtRatio: Array<number | null>;
 }
 
 export interface FinanceCharts {
@@ -107,6 +108,9 @@ function buildAssetStructure(
 ): AssetStructureData | null {
   if (periods.length === 0) return null;
 
+  const debtRow = findRow(groups, ['资产负债率']);
+  const debtRatio = valuesFor(finance, periods, debtRow);
+
   if (!isHongKong) {
     const definitions = [
       ['cash', '现金', '货币资金占比', COLORS.primary],
@@ -128,7 +132,7 @@ function buildAssetStructure(
         values,
       }];
     });
-    return categories.length > 0 ? { periods, categories } : null;
+    return categories.length > 0 ? { periods, categories, debtRatio } : null;
   }
 
   const definitions: Array<{
@@ -152,7 +156,7 @@ function buildAssetStructure(
     values: periods.map((period) => percentageFromBalance(finance, period, definition.keys) ?? 0),
   }));
   return categories.some((category) => category.values.some((value) => value > 0))
-    ? { periods, categories }
+    ? { periods, categories, debtRatio }
     : null;
 }
 

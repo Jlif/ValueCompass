@@ -3,6 +3,7 @@ import {
   CHART_HEIGHT,
   CHART_MARGIN,
   CHART_WIDTH,
+  linePath,
   scaleY,
 } from './chartUtils';
 
@@ -97,6 +98,12 @@ export function AssetStructureChart({ data, labels }: Props) {
   const latest = data.periods[data.periods.length - 1];
   const latestSegments = donutSegments(data);
   const lastLabel = labels[labels.length - 1];
+  const hasDebtRatio = data.debtRatio.some((value) => value != null);
+  const debtPoints = data.debtRatio.map((value, index) =>
+    value == null
+      ? null
+      : { x: left + step * (index + 0.5), y: scaleY(value, [0, 100], top, bottom) }
+  );
 
   return (
     <div className="finance-asset-layout">
@@ -108,6 +115,12 @@ export function AssetStructureChart({ data, labels }: Props) {
               {item.label}
             </span>
           ))}
+          {hasDebtRatio && (
+            <span className="finance-legend-item">
+              <i className="line" style={{ background: 'var(--text-strong)' }} />
+              资产负债率
+            </span>
+          )}
         </div>
         <svg
           className="finance-chart-svg"
@@ -164,6 +177,40 @@ export function AssetStructureChart({ data, labels }: Props) {
               </g>
             );
           })}
+          {hasDebtRatio && (
+            <g>
+              <path
+                d={linePath(debtPoints)}
+                fill="none"
+                stroke="var(--text-strong)"
+                strokeWidth="2"
+              />
+              {debtPoints.map((point, index) =>
+                point ? (
+                  <g key={`debt-${labels[index] ?? index}`}>
+                    <circle
+                      cx={point.x}
+                      cy={point.y}
+                      r="4"
+                      fill="var(--bg)"
+                      stroke="var(--text-strong)"
+                      strokeWidth="2"
+                    >
+                      <title>{`${labels[index]} · 资产负债率 ${data.debtRatio[index]?.toFixed(1)}%`}</title>
+                    </circle>
+                    <text
+                      x={point.x}
+                      y={point.y - 9}
+                      textAnchor="middle"
+                      className="finance-debt-label"
+                    >
+                      {`${data.debtRatio[index]?.toFixed(1)}%`}
+                    </text>
+                  </g>
+                ) : null
+              )}
+            </g>
+          )}
         </svg>
       </div>
       <div className="finance-donut-panel">

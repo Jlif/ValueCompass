@@ -1569,6 +1569,17 @@ button:focus-visible {
   fill: var(--text-muted);
 }
 
+.finance-debt-label {
+  fill: var(--text-strong);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .finance-asset-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 172px;
