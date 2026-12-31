@@ -11,7 +11,7 @@ import { getJson } from './http.ts';
 
 const DC_HOST = 'https://datacenter.eastmoney.com';
 const DATA_TTL = 24 * 3600 * 1000;
-const DATA_KEEP = 40;
+const DATA_KEEP = 120;
 const CACHE_ON = !import.meta.env.DEV;
 
 const REPORT_LIST_NAME = 'RPT_CUSTOM_HKSK_APPFN_CASHFLOW_SUMMARY';
@@ -424,11 +424,11 @@ async function loadHkFinance(stock: Stock): Promise<FinanceData> {
 }
 
 export async function fetchHkFinance(stock: Stock): Promise<FinanceData> {
-  const cached = hkFinanceCache.get(stock.code);
+  const cached = await hkFinanceCache.get(stock.code);
   if (cached) return cached;
 
   const data = await loadHkFinance(stock);
-  hkFinanceCache.set(stock.code, data);
+  await hkFinanceCache.set(stock.code, data);
   return data;
 }
 

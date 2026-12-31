@@ -37,9 +37,9 @@ export interface FinanceData extends FinanceTables {
 const EM_HOST = 'https://emweb.securities.eastmoney.com';
 const DC_HOST = 'https://datacenter.eastmoney.com';
 
-// Tauri 下直连（plugin-http 绕过 CORS）；浏览器开发模式走 Vite 的 /em 代理
+// Tauri 下直连（plugin-http 绕过 CORS）；浏览器走 Vite 的 /em 代理（dev 与 preview 均配置）
 async function emJson(path: string): Promise<any> {
-  const url = isTauriRuntime() || !import.meta.env.DEV ? EM_HOST + path : `/em${path}`;
+  const url = isTauriRuntime() ? EM_HOST + path : `/em${path}`;
   return getJson(url, '东财接口');
 }
 
@@ -65,7 +65,7 @@ const CT_KEY = 'vc.companyType.v1';
 // 东财按公司类型分四套报表（4通用/2保险/3券商/1银行），无类型探测接口，并行取首个有数据的
 const CT_LIST = [4, 2, 3, 1];
 const DATA_TTL = 24 * 3600 * 1000; // 财报季度更新，缓存 1 天
-const DATA_KEEP = 60; // 最多留 60 只，防 localStorage 超限
+const DATA_KEEP = 200; // 计数上限，防止无限增长（SQLite / IndexedDB 容量足够）
 
 const financeCache = createCache<FinanceData>({
   key: 'vc.finance.v3',
@@ -221,7 +221,7 @@ function periodStartDate(period: string): string {
 
 // F10 展示最近 5 份年报，并在右侧展示最新报告和去年同期。
 export async function fetchFinance(stock: Stock): Promise<FinanceData> {
-  const cached = financeCache.get(stock.code);
+  const cached = await financeCache.get(stock.code);
   if (cached) return cached;
 
   const secu = `${emCode(stock).slice(2)}.${emCode(stock).slice(0, 2)}`;
@@ -287,7 +287,7 @@ export async function fetchFinance(stock: Stock): Promise<FinanceData> {
     data.profit[p] = { ...data.profit[p], ...mapOne(report.row, ZYZB_PROFIT, false) };
   }
   deriveMetrics(data);
-  financeCache.set(stock.code, data);
+  await financeCache.set(stock.code, data);
   return data;
 }
 

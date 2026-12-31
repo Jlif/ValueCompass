@@ -60,9 +60,9 @@ vite.config.ts         # 含 /em 代理（东财财务数据，dev 用）
 - **行情数据源**: TickFlow REST API (https://api.tickflow.org/v1，`x-api-key` 认证，支持 A股、港股股票池、实时行情与 K 线)
 - **财务数据源**: 东方财富 F10 JSON 接口；A 股由 `finance.ts` 处理，港股由 `hkFinance.ts` 处理独立的报告期、币种、会计准则和港股指标组
 - **远端同步**: 阿里云 OSS / 腾讯云 COS 的 S3 兼容接口，共用一份 Endpoint、Bucket 和 AK/SK；自选默认写 `valuecompass/watchlist.json`，笔记默认写 `valuecompass/notes.json`
-- **本地存储**: localStorage（自选、笔记、股票列表缓存、行业映射、财报缓存）
+- **本地存储**: localStorage（自选、笔记、股票列表缓存、行业映射）；财报缓存走独立后端（Web: IndexedDB，Tauri: SQLite）
 - **自选主键**: `${code}.${exchange}`（如 `600519.SH`）；旧版纯 code 分组在读取/导入时自动迁移
-- **财报缓存**: 共享 `createCache`，TTL 24h；A 股最多 60 只、港股 40 只；**开发模式自动旁路**（改代码后刷新即最新数据），仅生产构建启用
+- **财报缓存**: 共享异步 `createCache`，TTL 24h；A 股最多 200 只、港股 120 只；**开发模式自动旁路**（改代码后刷新即最新数据），仅生产构建启用。Web 端存 IndexedDB，Tauri 端由 Rust 命令读写 `appDataDir/cache.db`（SQLite），Node 校验脚本回退 localStorage
 - **请求取消**: 切换股票/周期时通过 `AbortController` 中止 K 线请求；429 退避等待同样可取消
 - **配色**: 浅色莫兰迪（燕麦纸感，`color-scheme: light`）；`App.css` 顶部 `:root` 定义 token（背景/表面/文字/主色/涨跌/状态），图表从 `theme.ts` 读取同一套 token，避免两套色值
 - **笔记同步**: 与自选共用 OSS 连接，单独写 `valuecompass/notes.json`；按 `id` + `updatedAt` 合并，删除保留 `deletedAt` 墓碑

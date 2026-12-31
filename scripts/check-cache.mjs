@@ -92,16 +92,16 @@ calls = 0;
 await fetchFinance(stock);
 assert(calls > 0, `TTL 过期后重新拉取（${calls} 个请求）`);
 
-// 5) 容量淘汰：超过 60 只时保留最新的（淘汰只在写入时触发）
+// 5) 容量淘汰：超过 200 只时保留最新的（淘汰只在写入时触发）
 const raw2 = JSON.parse(store.get('vc.finance.v3'));
-for (let i = 0; i < 65; i++) raw2[`90000${i}`] = { t: Date.now() - (i + 1) * 1000, d: raw2['600827'].d };
+for (let i = 0; i < 205; i++) raw2[`90000${i}`] = { t: Date.now() - (i + 1) * 1000, d: raw2['600827'].d };
 delete raw2['600519']; // 腾出一只未缓存的股票，强制走网络触发写入
 store.set('vc.finance.v3', JSON.stringify(raw2));
 calls = 0;
 await fetchFinance({ code: '600519', name: '贵州茅台', exchange: 'SH' });
 const kept = Object.keys(JSON.parse(store.get('vc.finance.v3')));
-assert(kept.length <= 60, `容量淘汰生效（保留 ${kept.length} 条 ≤ 60）`);
+assert(kept.length <= 200, `容量淘汰生效（保留 ${kept.length} 条 ≤ 200）`);
 assert(kept.includes('600519'), '本次写入的股票被保留');
-assert(!kept.includes('9000064'), '最旧的条目被淘汰');
+assert(!kept.includes(`90000${204}`), '最旧的条目被淘汰');
 
 console.log(`\n首次请求数 = ${first}（其中 3 个是冗余的公司类型探测，仅每只股票一次）`);
